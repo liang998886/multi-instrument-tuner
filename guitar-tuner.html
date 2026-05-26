@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Free Guitar Tuner — Online, No Download | Instant Tuning</title>
+    <meta name="description" content="Free online guitar tuner. Instantly tune your guitar using your microphone. Works on desktop and mobile. Supports A4 reference adjustment.">
+    <link rel="canonical" href="https://yoursite.com/guitar-tuner">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #0d0d1a;
+            min-height: 100vh;
+            color: #fff;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* ===== HEADER ===== */
+        .header {
+            text-align: center;
+            padding: 24px 20px 16px;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            font-weight: 700;
+            color: #fff;
+            letter-spacing: -0.5px;
+        }
+
+        .header .sub {
+            font-size: 13px;
+            color: #666;
+            margin-top: 4px;
+        }
+
+        /* ===== MAIN METER ===== */
+        .meter-section {
+            position: relative;
+            width: 100%;
+            max-width: 380px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        #gaugeCanvas {
+            width: 100%;
+            display: block;
+        }
+
+        /* ===== CURRENT NOTE DISPLAY ===== */
+        .note-display {
+            text-align: center;
+            margin-top: -10px;
+            margin-bottom: 8px;
+        }
+
+        .note-main {
+            font-size: 80px;
+            font-weight: 800;
+            line-height: 1;
+            color: #fff;
+            text-shadow: 0 0 40px rgba(255,255,255,0.1);
+            transition: color 0.2s;
+        }
+
+        .note-main.in-tune {
+            color: #22c55e;
+            text-shadow: 0 0 40px rgba(34, 197, 94, 0.4);
+        }
+
+        .note-sub {
+            font-size: 14px;
+            color: #888;
+            margin-top: 2px;
+        }
+
+        /* ===== CENT DEVIATION ===== */
+        .cent-row {
+            text-align: center;
+            margin-bottom: 12px;
+        }
+
+        .cent-value {
+            font-size: 22px;
+            font-weight: 700;
+            color: #888;
+            transition: color 0.2s;
+        }
+
+        .cent-value.flat { color: #f87171; }
+        .cent-value.sharp { color: #60a5fa; }
+        .cent-value.in-tune { color: #22c55e; }
+
+        /* ===== STATUS BAR ===== */
+        .status-bar {
+            text-align: center;
+            margin-bottom: 16px;
+        }
+
+        .status-text {
+            display: inline-block;
+            font-size: 13px;
+            padding: 8px 20px;
+            border-radius: 20px;
+            background: #1a1a2e;
+            color: #666;
+            border: 1px solid #333;
+            transition: all 0.3s;
+        }
+
+        .status-text.listening {
+            background: rgba(34, 197, 94, 0.1);
+            color: #22c55e;
+            border-color: rgba(34, 197, 94, 0.3);
+        }
+
+        /* ===== WAVEFORM ===== */
+        .waveform {
+            width: calc(100% - 40px);
+            max-width: 380px;
+            margin: 0 auto 24px;
+            height: 56px;
+            background: #111;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid #222;
+        }
+
+        #waveformCanvas {
+            width: 100%;
+            height: 100%;
+        }
+
+        /* ===== STRING ROW (minimal, bottom) ===== */
+        .string-row {
+            display: flex;
+            justify-content: center;
+            gap: 6px;
+            padding: 0 20px;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+        }
+
+        .str-btn {
+            padding: 10px 14px;
+            background: #161625;
+            border: 1px solid #333;
+            color: #888;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            min-width: 50px;
+            text-align: center;
+        }
+
+        .str-btn:hover {
+            border-color: #555;
+            color: #ccc;
+        }
+
+        .str-btn.active {
+            background: rgba(100, 218, 255, 0.12);
+            border-color: rgba(100, 218, 255, 0.5);
+            color: #64daff;
+        }
+
+        /* ===== SETTINGS (minimal) ===== */
+        .settings {
+            width: calc(100% - 40px);
+            max-width: 380px;
+            margin: 0 auto;
+            background: #111;
+            border: 1px solid #222;
+            border-radius: 14px;
+            padding: 16px 20px;
+        }
+
+        .settings-title {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: #555;
+            margin-bottom: 14px;
+        }
+
+        .setting-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .setting-item:last-child { margin-bottom: 0; }
+
+        .setting-label {
+            font-size: 14px;
+            color: #aaa;
+        }
+
+        .setting-control {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .ctrl-btn {
+            width: 30px;
+            height: 30px;
+            background: #1a1a2e;
+            border: 1px solid #333;
+            color: #aaa;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.15s;
+        }
+
+        .ctrl-btn:hover {
+            background: #252540;
+            color: #fff;
+            border-color: #555;
+        }
+
+        .ctrl-val {
+            font-size: 15px;
+            font-weight: 600;
+            color: #fff;
+            min-width: 50px;
+            text-align: center;
+        }
+
+        /* notation toggle */
+        .notation-wrap {
+            display: flex;
+            background: #1a1a2e;
+            border-radius: 8px;
+            padding: 3px;
+            gap: 2px;
+        }
+
+        .not-btn {
+            padding: 6px 10px;
+            border: none;
+            background: transparent;
+            color: #555;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 11px;
+            transition: all 0.15s;
+        }
+
+        .not-btn.active {
+            background: rgba(100, 218, 255, 0.15);
+            color: #64daff;
+        }
+
+        /* ===== REFERENCE FREQ LEGEND ===== */
+        .freq-hint {
+            text-align: center;
+            margin: 16px 0 0;
+            font-size: 12px;
+            color: #444;
+        }
+
+        /* ===== AD SLOT ===== */
+        .ad-slot {
+            width: calc(100% - 40px);
+            max-width: 380px;
+            margin: 32px auto 24px;
+            min-height: 90px;
+            background: #0f0f1a;
+            border: 1px dashed #2a2a3a;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #333;
+            font-size: 11px;
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 480px) {
+            .note-main { font-size: 64px; }
+            .meter-section { max-width: 100%; }
+            .settings, .waveform, .string-row { max-width: 100%; }
+            .ad-slot { max-width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1>Guitar Tuner</h1>
+        <div class="sub">Free Online • No Download</div>
+    </div>
+
+    <!-- METER CANVAS -->
+    <div class="meter-section">
+        <canvas id="gaugeCanvas" width="760" height="420"></canvas>
+    </div>
+
+    <!-- NOTE + FREQ -->
+    <div class="note-display">
+        <div class="note-main" id="noteMain">—</div>
+        <div class="note-sub" id="freqSub">Allow microphone to start</div>
+    </div>
+
+    <!-- CENT DEVIATION -->
+    <div class="cent-row">
+        <span class="cent-value" id="centVal">— ¢</span>
+    </div>
+
+    <!-- STATUS -->
+    <div class="status-bar">
+        <span class="status-text" id="statusText">Allow microphone to start tuning</span>
+    </div>
+
+    <!-- WAVEFORM -->
+    <div class="waveform">
+        <canvas id="waveformCanvas"></canvas>
+    </div>
+
+    <!-- STRING BUTTONS -->
+    <div class="string-row" id="stringRow">
+        <button class="str-btn" data-note="E2" data-freq="82.41" data-str="6">E2</button>
+        <button class="str-btn" data-note="A2" data-freq="110.00" data-str="5">A2</button>
+        <button class="str-btn" data-note="D3" data-freq="146.83" data-str="4">D3</button>
+        <button class="str-btn" data-note="G3" data-freq="196.00" data-str="3">G3</button>
+        <button class="str-btn" data-note="B3" data-freq="246.94" data-str="2">B3</button>
+        <button class="str-btn active" data-note="E4" data-freq="329.63" data-str="1">E4</button>
+    </div>
+
+    <!-- SETTINGS -->
+    <div class="settings">
+        <div class="settings-title">Settings</div>
+
+        <div class="setting-item">
+            <span class="setting-label">A4 Reference (Hz)</span>
+            <div class="setting-control">
+                <button class="ctrl-btn" id="freqDown">−</button>
+                <span class="ctrl-val" id="a4Val">440</span>
+                <button class="ctrl-btn" id="freqUp">+</button>
+            </div>
+        </div>
+
+        <div class="setting-item">
+            <span class="setting-label">Note Names</span>
+            <div class="notation-wrap">
+                <button class="not-btn active" data-n="sharp">C# D#</button>
+                <button class="not-btn" data-n="flat">Db Eb</button>
+                <button class="not-btn" data-n="english">C D E</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="freq-hint">A4 = <span id="a4Hint">440</span> Hz</div>
+
+    <!-- AD SLOT -->
+    <div class="ad-slot">Advertisement</div>
+
+    <script>
+    (function() {
+        /* ===== CONFIG ===== */
+        const cfg = {
+            a4: parseFloat(localStorage.getItem('a4') || '440'),
+            notation: localStorage.getItem('notation') || 'sharp',
+            inTuneThreshold: 5,
+            minConfidence: 0.2
+        };
+
+        /* ===== NOTE MAPS ===== */
+        const NOTES_S = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+        const NOTES_F = ['C','Db','D','Eb','E','F','Gb','G','Ab','A','Bb','B'];
+        const NOTES_E = ['C','D','E','F','G','A','B'];
+
+        /* ===== GUITAR STRINGS ===== */
+        const STRINGS = [
+            { note:'E2', freq:82.41,  str:6 },
+            { note:'A2', freq:110.00, str:5 },
+            { note:'D3', freq:146.83, str:4 },
+            { note:'G3', freq:196.00, str:3 },
+            { note:'B3', freq:246.94, str:2 },
+            { note:'E4', freq:329.63, str:1 }
+        ];
+
+        /* ===== DOM REFS ===== */
+        const noteMain  = document.getElementById('noteMain');
+        const freqSub   = document.getElementById('freqSub');
+        const centVal  = document.getElementById('centVal');
+        const statusEl = document.getElementById('statusText');
+        const gaugeCvs = document.getElementById('gaugeCanvas');
+        const waveCvs  = document.getElementById('waveformCanvas');
+        const gaugeCtx = gaugeCvs.getContext('2d');
+        const waveCtx  = waveCvs.getContext('2d');
+
+        /* ===== STATE ===== */
+        let actx, analyser, stream;
+        let listening = false;
+        let rafId = null;
+        let lastCents = null;
+
+        /* ===== AUTOCORRELATION (McLeod Pitch Method) ===== */
+        function pitchMacLeod(buf, sr, threshold) {
+            const n = buf.length;
+            const buf2 = new Float64Array(n);
+            // running sum of squares
+            let runningSum = 0;
+            for (let i = 0; i < n; i++) {
+                runningSum += buf[i] * buf[i];
+                buf2[i] = runningSum;
+            }
+
+            let bestOffset = -1;
+            let bestVal = -1;
+            let foundGood = false;
+
+            const minPeriod = Math.floor(sr / 1000); // 1000 Hz max
+            const maxPeriod = Math.floor(sr / 50);    // 50 Hz min
+
+            for (let t = minPeriod; t <= maxPeriod; t++) {
+                // YIN-style difference
+                let sum = 0;
+                for (let i = 0; i < n - t; i++) {
+                    const d = buf[i] - buf[i + t];
+                    sum += d * d;
+                }
+                const ac = sum / (n - t);
+
+                if (ac < bestVal || bestVal < 0) {
+                    bestVal = ac;
+                    bestOffset = t;
+                }
+
+                if (!foundGood && ac < threshold) {
+                    foundGood = true;
+                }
+            }
+
+            if (bestVal < threshold) {
+                return sr / bestOffset;
+            }
+            return -1;
+        }
+
+        /* RMS check */
+        function rms(buf) {
+            let s = 0;
+            for (let i = 0; i < buf.length; i++) s += buf[i] * buf[i];
+            return Math.sqrt(s / buf.length);
+        }
+
+        /* ===== FREQ → NOTE ===== */
+        function freqToNote(freq) {
+            // semitones from A4
+            const semitones = 12 * Math.log2(freq / cfg.a4);
+            const noteNum = Math.round(semitones) + 69; // MIDI note 69 = A4
+            const cents = Math.round((semitones - Math.round(semitones)) * 100);
+            const noteIdx = ((noteNum % 12) + 12) % 12;
+            const octave = Math.floor(noteNum / 12) - 1;
+
+            let noteStr;
+            if (cfg.notation === 'flat') {
+                noteStr = NOTES_F[noteIdx];
+            } else if (cfg.notation === 'english') {
+                noteStr = NOTES_E[noteIdx % 7];
+            } else {
+                noteStr = NOTES_S[noteIdx];
+            }
+
+            return { noteStr, octave, cents, freq };
+        }
+
+        /* ===== DRAW GAUGE ===== */
+        function drawGauge(cents) {
+            const W = gaugeCvs.width, H = gaugeCvs.height;
+            const cx = W / 2, cy = H - 30;
+            const R = 320;
+            const startAngle = Math.PI, endAngle = 0;
+
+            gaugeCtx.clearRect(0, 0, W, H);
+
+            // Background arc
+            gaugeCtx.beginPath();
+            gaugeCtx.arc(cx, cy, R, startAngle, endAngle, false);
+            gaugeCtx.strokeStyle = '#2a2a3a';
+            gaugeCtx.lineWidth = 14;
+            gaugeCtx.lineCap = 'round';
+            gaugeCtx.stroke();
+
+            // Ticks
+            for (let v = -50; v <= 50; v += 5) {
+                const t = (v + 50) / 100;
+                const a = Math.PI + t * Math.PI;
+                const ir = v % 10 === 0 ? R - 50 : R - 30;
+                const or = R - 12;
+
+                const x1 = cx + Math.cos(a) * ir, y1 = cy + Math.sin(a) * ir;
+                const x2 = cx + Math.cos(a) * or, y2 = cy + Math.sin(a) * or;
+
+                gaugeCtx.beginPath();
+                gaugeCtx.moveTo(x1, y1);
+                gaugeCtx.lineTo(x2, y2);
+                gaugeCtx.lineWidth = v % 10 === 0 ? 2.5 : 1.2;
+                gaugeCtx.strokeStyle = v % 10 === 0 ? '#444' : '#333';
+                gaugeCtx.lineCap = 'round';
+                gaugeCtx.stroke();
+
+                if (v % 10 === 0 && v !== 0) {
+                    const tx = cx + Math.cos(a) * (R - 62);
+                    const ty = cy + Math.sin(a) * (R - 62) + 5;
+                    gaugeCtx.font = 'bold 22px -apple-system, sans-serif';
+                    gaugeCtx.fillStyle = '#555';
+                    gaugeCtx.textAlign = 'center';
+                    gaugeCtx.fillText((v > 0 ? '+' : '') + v, tx, ty);
+                }
+            }
+
+            // Center zero marker
+            const za = Math.PI + 0.5 * Math.PI;
+            const zx = cx + Math.cos(za) * (R - 30), zy = cy + Math.sin(za) * (R - 30);
+            gaugeCtx.beginPath();
+            gaugeCtx.arc(zx, zy, 5, 0, Math.PI * 2);
+            gaugeCtx.fillStyle = '#22c55e';
+            gaugeCtx.fill();
+            gaugeCtx.shadowColor = '#22c55e';
+            gaugeCtx.shadowBlur = 12;
+            gaugeCtx.fill();
+            gaugeCtx.shadowBlur = 0;
+
+            // In-tune zone band
+            const inLow  = Math.PI + ((50 - 5) / 100) * Math.PI;
+            const inHigh = Math.PI + ((50 + 5) / 100) * Math.PI;
+            gaugeCtx.beginPath();
+            gaugeCtx.arc(cx, cy, R - 7, inLow, inHigh, false);
+            gaugeCtx.strokeStyle = 'rgba(34, 197, 94, 0.25)';
+            gaugeCtx.lineWidth = 8;
+            gaugeCtx.lineCap = 'round';
+            gaugeCtx.stroke();
+
+            // Pointer
+            if (cents !== null) {
+                const c = Math.max(-50, Math.min(50, cents));
+                const pa = Math.PI + (c + 50) / 100 * Math.PI;
+
+                let ptrColor;
+                if (Math.abs(c) <= cfg.inTuneThreshold) {
+                    ptrColor = '#22c55e';
+                } else if (c < 0) {
+                    ptrColor = '#f87171';
+                } else {
+                    ptrColor = '#60a5fa';
+                }
+
+                // Pointer line
+                gaugeCtx.beginPath();
+                gaugeCtx.moveTo(cx, cy);
+                gaugeCtx.lineTo(cx + Math.cos(pa) * (R - 30), cy + Math.sin(pa) * (R - 30));
+                gaugeCtx.lineWidth = 5;
+                gaugeCtx.lineCap = 'round';
+                gaugeCtx.strokeStyle = ptrColor;
+                gaugeCtx.shadowColor = ptrColor;
+                gaugeCtx.shadowBlur = 20;
+                gaugeCtx.stroke();
+                gaugeCtx.shadowBlur = 0;
+
+                // Tip circle
+                const tx = cx + Math.cos(pa) * (R - 30), ty = cy + Math.sin(pa) * (R - 30);
+                gaugeCtx.beginPath();
+                gaugeCtx.arc(tx, ty, 10, 0, Math.PI * 2);
+                gaugeCtx.fillStyle = ptrColor;
+                gaugeCtx.fill();
+
+                // In-tune center dot
+                if (Math.abs(c) <= cfg.inTuneThreshold) {
+                    gaugeCtx.beginPath();
+                    gaugeCtx.arc(zx, zy, 10, 0, Math.PI * 2);
+                    gaugeCtx.fillStyle = '#22c55e';
+                    gaugeCtx.fill();
+                    gaugeCtx.shadowColor = '#22c55e';
+                    gaugeCtx.shadowBlur = 25;
+                    gaugeCtx.fill();
+                    gaugeCtx.shadowBlur = 0;
+                }
+            }
+        }
+
+        /* ===== DRAW WAVEFORM ===== */
+        function drawWave() {
+            if (!analyser) return;
+            const len = analyser.frequencyBinCount;
+            const buf = new Uint8Array(len);
+            analyser.getByteTimeDomainData(buf);
+
+            const W = waveCvs.width, H = waveCvs.height;
+            waveCtx.fillStyle = '#0d0d1a';
+            waveCtx.fillRect(0, 0, W, H);
+
+            waveCtx.lineWidth = 1.5;
+            waveCtx.strokeStyle = '#3a3a5a';
+            waveCtx.beginPath();
+
+            const step = W / len;
+            let x = 0;
+            for (let i = 0; i < len; i++) {
+                const v = buf[i] / 128;
+                const y = (v * H) / 2;
+                i === 0 ? waveCtx.moveTo(x, y) : waveCtx.lineTo(x, y);
+                x += step;
+            }
+            waveCtx.stroke();
+        }
+
+        /* ===== UPDATE DISPLAY ===== */
+        function updateDisplay(detected) {
+            if (!detected) {
+                noteMain.textContent = '—';
+                noteMain.className = 'note-main';
+                freqSub.textContent = 'Listening…';
+                centVal.textContent = '— ¢';
+                centVal.className = 'cent-value';
+                drawGauge(null);
+                return;
+            }
+
+            const { noteStr, octave, cents, freq } = freqToNote(detected);
+
+            noteMain.textContent = `${noteStr}${octave}`;
+            freqSub.textContent = `${freq.toFixed(1)} Hz`;
+            centVal.textContent = `${cents > 0 ? '+' : ''}${cents} ¢`;
+
+            centVal.className = 'cent-value';
+            noteMain.className = 'note-main';
+
+            if (Math.abs(cents) <= cfg.inTuneThreshold) {
+                centVal.classList.add('in-tune');
+                centVal.textContent = '✓ In Tune';
+                noteMain.classList.add('in-tune');
+            } else if (cents < 0) {
+                centVal.classList.add('flat');
+            } else {
+                centVal.classList.add('sharp');
+            }
+
+            drawGauge(cents);
+        }
+
+        /* ===== ANALYSE LOOP ===== */
+        function tick() {
+            if (!listening) return;
+
+            drawWave();
+
+            const buf = new Float32Array(analyser.frequencyBinCount);
+            analyser.getFloatTimeDomainData(buf);
+
+            const r = rms(buf);
+            if (r > 0.01) {
+                const threshold = 0.5 * r * r;
+                const f = pitchMacLeod(buf, actx.sampleRate, threshold);
+                updateDisplay(f > 50 && f < 1000 ? f : null);
+            } else {
+                updateDisplay(null);
+            }
+
+            rafId = requestAnimationFrame(tick);
+        }
+
+        /* ===== START MICROPHONE ===== */
+        async function startMic() {
+            try {
+                statusEl.textContent = 'Starting…';
+                stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+                actx = new (window.AudioContext || window.webkitAudioContext)();
+                analyser = actx.createAnalyser();
+                analyser.fftSize = 4096;
+                analyser.smoothingTimeConstant = 0.8;
+
+                const src = actx.createMediaStreamSource(stream);
+                src.connect(analyser);
+
+                listening = true;
+
+                // set canvas sizes
+                waveCvs.width  = waveCvs.offsetWidth  * 2;
+                waveCvs.height = waveCvs.offsetHeight * 2;
+
+                statusEl.textContent = 'Listening — play a string';
+                statusEl.className = 'status-text listening';
+
+                tick();
+            } catch(e) {
+                statusEl.textContent = 'Microphone denied. Please allow access in browser settings.';
+                statusEl.className = 'status-text';
+            }
+        }
+
+        /* ===== EVENTS ===== */
+        // String buttons
+        document.querySelectorAll('.str-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.str-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+            });
+        });
+
+        // A4 freq
+        document.getElementById('freqUp').addEventListener('click', () => {
+            cfg.a4 = Math.min(460, cfg.a4 + 1);
+            document.getElementById('a4Val').textContent = cfg.a4;
+            document.getElementById('a4Hint').textContent = cfg.a4;
+            localStorage.setItem('a4', cfg.a4);
+        });
+        document.getElementById('freqDown').addEventListener('click', () => {
+            cfg.a4 = Math.max(420, cfg.a4 - 1);
+            document.getElementById('a4Val').textContent = cfg.a4;
+            document.getElementById('a4Hint').textContent = cfg.a4;
+            localStorage.setItem('a4', cfg.a4);
+        });
+
+        // Notation
+        document.querySelectorAll('.not-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.not-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                cfg.notation = btn.dataset.n;
+                localStorage.setItem('notation', cfg.notation);
+            });
+        });
+
+        /* ===== INIT ===== */
+        // Restore saved settings
+        document.getElementById('a4Val').textContent  = cfg.a4;
+        document.getElementById('a4Hint').textContent = cfg.a4;
+        document.querySelector(`.not-btn[data-n="${cfg.notation}"]`)?.classList.add('active');
+
+        // Draw static gauge
+        drawGauge(null);
+
+        // Auto-start mic on page load
+        startMic();
+    })();
+    </script>
+</body>
+</html>

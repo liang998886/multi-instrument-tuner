@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Free Instrument Tuner — 30+ Instruments, No Download</title>
+    <meta name="description" content="Free online tuner for guitar, ukulele, violin, bass, piano, and many other instruments. Works on any device with microphone. 100% free.">
+    <link rel="canonical" href="https://yoursite.com/">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #0d0d1a;
+            color: #fff;
+            min-height: 100vh;
+        }
+
+        .wrap {
+            max-width: 960px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        /* HEADER */
+        .hero {
+            text-align: center;
+            margin-bottom: 48px;
+        }
+
+        .hero h1 {
+            font-size: 42px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #64daff, #22c55e);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 12px;
+        }
+
+        .hero p {
+            font-size: 17px;
+            color: #666;
+            max-width: 540px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+
+        .badges {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 24px;
+            flex-wrap: wrap;
+        }
+
+        .badge {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 13px;
+            color: #555;
+        }
+
+        .badge-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #22c55e;
+        }
+
+        /* STATS */
+        .stats {
+            display: flex;
+            justify-content: center;
+            gap: 48px;
+            margin: 0 0 48px;
+            flex-wrap: wrap;
+        }
+
+        .stat { text-align: center; }
+        .stat-n { font-size: 36px; font-weight: 800; color: #fff; }
+        .stat-l { font-size: 13px; color: #555; margin-top: 4px; }
+
+        /* SECTION */
+        .section { margin-bottom: 40px; }
+
+        .section-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #555;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin-bottom: 16px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #1e1e2e;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-tag {
+            font-size: 11px;
+            padding: 3px 8px;
+            border-radius: 6px;
+            font-weight: 400;
+            text-transform: none;
+            letter-spacing: 0;
+        }
+
+        .tag-hot { background: rgba(248,113,113,0.15); color: #f87171; }
+        .tag-grow { background: rgba(100,218,255,0.1); color: #64daff; }
+        .tag-blue { background: rgba(96,165,250,0.1); color: #60a5fa; }
+        .tag-niche { background: rgba(167,139,250,0.1); color: #a78bfa; }
+
+        /* GRID */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+            gap: 12px;
+        }
+
+        .card {
+            background: #111120;
+            border: 1px solid #1e1e2e;
+            border-radius: 12px;
+            padding: 20px 16px;
+            text-decoration: none;
+            color: #fff;
+            transition: all 0.25s ease;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .card:hover {
+            background: #18182a;
+            border-color: rgba(100,218,255,0.3);
+            transform: translateY(-3px);
+            box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+        }
+
+        .card-icon { font-size: 28px; margin-bottom: 4px; }
+        .card-name { font-size: 15px; font-weight: 600; }
+        .card-tag { font-size: 12px; color: #444; }
+
+        .card.soon {
+            opacity: 0.45;
+            pointer-events: none;
+        }
+
+        /* CTA */
+        .cta {
+            text-align: center;
+            margin: 48px 0 32px;
+            padding: 32px;
+            background: linear-gradient(135deg, rgba(34,197,94,0.05), rgba(100,218,255,0.05));
+            border: 1px solid rgba(100,218,255,0.15);
+            border-radius: 16px;
+        }
+
+        .cta h2 { font-size: 22px; margin-bottom: 8px; }
+        .cta p { color: #555; margin-bottom: 20px; }
+
+        .cta-btn {
+            display: inline-block;
+            padding: 14px 36px;
+            background: linear-gradient(135deg, #22c55e, #16a34a);
+            color: #fff;
+            text-decoration: none;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        .cta-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(34,197,94,0.3);
+        }
+
+        /* FOOTER */
+        footer {
+            text-align: center;
+            padding-top: 32px;
+            border-top: 1px solid #1e1e2e;
+            color: #333;
+            font-size: 13px;
+        }
+
+        footer a { color: #555; text-decoration: none; }
+        footer a:hover { color: #888; }
+
+        @media (max-width: 600px) {
+            .hero h1 { font-size: 30px; }
+            .stats { gap: 24px; }
+            .grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
+        }
+    </style>
+</head>
+<body>
+<div class="wrap">
+
+    <div class="hero">
+        <h1>Free Instrument Tuner</h1>
+        <p>Instant, free tuning for guitar, ukulele, violin, bass, and many other instruments. No download, no sign-up.</p>
+        <div class="badges">
+            <div class="badge"><span class="badge-dot"></span>Mic access only</div>
+            <div class="badge"><span class="badge-dot"></span>Works on mobile & desktop</div>
+            <div class="badge"><span class="badge-dot"></span>100% free forever</div>
+        </div>
+    </div>
+
+    <div class="stats">
+        <div class="stat"><div class="stat-n">30+</div><div class="stat-l">Instruments</div></div>
+        <div class="stat"><div class="stat-n">100%</div><div class="stat-l">Free</div></div>
+        <div class="stat"><div class="stat-n">0</div><div class="stat-l">Downloads</div></div>
+    </div>
+
+    <!-- HOT -->
+    <div class="section">
+        <div class="section-title">
+            Most Popular
+            <span class="section-tag tag-hot">Highest Traffic</span>
+        </div>
+        <div class="grid">
+            <a href="guitar-tuner.html" class="card">
+                <span class="card-icon">🎸</span>
+                <span class="card-name">Guitar Tuner</span>
+                <span class="card-tag">String • 6 Strings</span>
+            </a>
+            <a href="ukulele-tuner.html" class="card">
+                <span class="card-icon">🪕</span>
+                <span class="card-name">Ukulele Tuner</span>
+                <span class="card-tag">String • 4 Strings</span>
+            </a>
+            <a href="violin-tuner.html" class="card">
+                <span class="card-icon">🎻</span>
+                <span class="card-name">Violin Tuner</span>
+                <span class="card-tag">String • Classical</span>
+            </a>
+            <a href="bass-tuner.html" class="card">
+                <span class="card-icon">🎸</span>
+                <span class="card-name">Bass Tuner</span>
+                <span class="card-tag">String • 4 Strings</span>
+            </a>
+            <a href="piano-tuner.html" class="card">
+                <span class="card-icon">🎹</span>
+                <span class="card-name">Piano Tuner</span>
+                <span class="card-tag">Keyboard • 88 Keys</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- STRING -->
+    <div class="section">
+        <div class="section-title">
+            String Instruments
+            <span class="section-tag tag-grow">Growing Interest</span>
+        </div>
+        <div class="grid">
+            <a href="viola-tuner.html" class="card soon"><span class="card-icon">🎻</span><span class="card-name">Viola Tuner</span><span class="card-tag">Classical</span></a>
+            <a href="cello-tuner.html" class="card soon"><span class="card-icon">🎻</span><span class="card-name">Cello Tuner</span><span class="card-tag">Classical</span></a>
+            <a href="mandolin-tuner.html" class="card soon"><span class="card-icon">🪕</span><span class="card-name">Mandolin Tuner</span><span class="card-tag">Folk • Bluegrass</span></a>
+            <a href="banjo-tuner.html" class="card soon"><span class="card-icon">🪕</span><span class="card-name">Banjo Tuner</span><span class="card-tag">Folk • Country</span></a>
+            <a href="classical-guitar-tuner.html" class="card soon"><span class="card-icon">🎸</span><span class="card-name">Classical Guitar</span><span class="card-tag">Nylon String</span></a>
+            <a href="acoustic-guitar-tuner.html" class="card soon"><span class="card-icon">🎸</span><span class="card-name">Acoustic Guitar</span><span class="card-tag">Steel String</span></a>
+            <a href="double-bass-tuner.html" class="card soon"><span class="card-icon">🎻</span><span class="card-name">Double Bass</span><span class="card-tag">Orchestra</span></a>
+            <a href="dulcimer-tuner.html" class="card soon"><span class="card-icon">🪕</span><span class="card-name">Dulcimer Tuner</span><span class="card-tag">Appalachian</span></a>
+        </div>
+    </div>
+
+    <!-- WIND -->
+    <div class="section">
+        <div class="section-title">
+            Wind Instruments
+            <span class="section-tag tag-blue">Blue Ocean</span>
+        </div>
+        <div class="grid">
+            <a href="saxophone-tuner.html" class="card soon"><span class="card-icon">🎷</span><span class="card-name">Saxophone Tuner</span><span class="card-tag">Brass / Woodwind</span></a>
+            <a href="trumpet-tuner.html" class="card soon"><span class="card-icon">🎺</span><span class="card-name">Trumpet Tuner</span><span class="card-tag">Brass</span></a>
+            <a href="trombone-tuner.html" class="card soon"><span class="card-icon">🎺</span><span class="card-name">Trombone Tuner</span><span class="card-tag">Brass</span></a>
+            <a href="tuba-tuner.html" class="card soon"><span class="card-icon">🎺</span><span class="card-name">Tuba Tuner</span><span class="card-tag">Brass • Low</span></a>
+            <a href="flute-tuner.html" class="card soon"><span class="card-icon">🎶</span><span class="card-name">Flute Tuner</span><span class="card-tag">Woodwind</span></a>
+            <a href="clarinet-tuner.html" class="card soon"><span class="card-icon">🎶</span><span class="card-name">Clarinet Tuner</span><span class="card-tag">Woodwind</span></a>
+            <a href="oboe-tuner.html" class="card soon"><span class="card-icon">🎶</span><span class="card-name">Oboe Tuner</span><span class="card-tag">Woodwind</span></a>
+            <a href="harmonica-tuner.html" class="card soon"><span class="card-icon">🎶</span><span class="card-name">Harmonica Tuner</span><span class="card-tag">Free Reed</span></a>
+        </div>
+    </div>
+
+    <!-- SPECIAL -->
+    <div class="section">
+        <div class="section-title">
+            Special Instruments
+            <span class="section-tag tag-niche">Niche Markets</span>
+        </div>
+        <div class="grid">
+            <a href="drum-tuner.html" class="card soon"><span class="card-icon">🥁</span><span class="card-name">Drum Tuner</span><span class="card-tag">Percussion</span></a>
+            <a href="keyboard-tuner.html" class="card soon"><span class="card-icon">🎹</span><span class="card-name">Keyboard Tuner</span><span class="card-tag">Electronic</span></a>
+            <a href="harp-tuner.html" class="card soon"><span class="card-icon">🎼</span><span class="card-name">Harp Tuner</span><span class="card-tag">Classical</span></a>
+            <a href="bagpipe-tuner.html" class="card soon"><span class="card-icon">🎶</span><span class="card-name">Bagpipe Tuner</span><span class="card-tag">Scottish</span></a>
+            <a href="pedal-steel-tuner.html" class="card soon"><span class="card-icon">🎸</span><span class="card-name">Pedal Steel</span><span class="card-tag">Country</span></a>
+            <a href="lap-steel-tuner.html" class="card soon"><span class="card-icon">🎸</span><span class="card-name">Lap Steel</span><span class="card-tag">Hawaiian</span></a>
+        </div>
+    </div>
+
+    <div class="cta">
+        <h2>Start Tuning Now</h2>
+        <p>Guitar tuner ready. Open it and allow microphone access — that's it.</p>
+        <a href="guitar-tuner.html" class="cta-btn">Open Guitar Tuner →</a>
+    </div>
+
+    <footer>
+        <p>© 2024 Free Instrument Tuner. All rights reserved.</p>
+        <p style="margin-top:6px">
+            <a href="#">Privacy</a> · <a href="#">Contact</a>
+        </p>
+    </footer>
+</div>
+</body>
+</html>
